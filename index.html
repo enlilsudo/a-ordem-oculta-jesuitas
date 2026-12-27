@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="nocturne">
+  <title>Os Jesuítas e a Geopolítica Mundial — Dossiê Histórico e Bibliográfico</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Fundo preto transparente e superfícies translúcidas (Nocturne adaptado) */
+      --background: #000000;
+      --glass-alpha: 0.72;
+      --surface-container-low: rgba(8, 10, 14, 0.78);
+      --surface-container: rgba(13, 16, 22, var(--glass-alpha));
+      --surface-container-high: rgba(22, 27, 37, 0.84);
+      --surface-well: rgba(4, 6, 9, 0.82);
+
+      /* Texto */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #a7b3c7;
+
+      /* Bordas */
+      --outline: #475878;
+      --outline-variant: rgba(71, 88, 120, 0.36);
+
+      /* Acentos Nocturne */
+      --primary: #dfaa5b;
+      --on-primary: #06080c;
+      --primary-container: rgba(43, 38, 28, 0.76);
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Semânticas */
+      --positive: #52d19c;
+      --warning: #e07a5f;
+      --focus: #dfaa5b;
+
+      /* Séries de dados */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Cores auxiliares de mapa e atmosfera */
+      --map-ocean: rgba(3, 5, 9, 0.86);
+      --map-land: rgba(24, 30, 42, 0.88);
+      --map-land-hover: rgba(36, 46, 65, 0.94);
+      --map-border: rgba(124, 196, 232, 0.22);
+      --map-graticule: rgba(124, 196, 232, 0.08);
+      --ambient-grid: rgba(124, 196, 232, 0.045);
+
+      /* Tipografia */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Escala tipográfica (Narrative) */
+      --display-size: clamp(2.5rem, 1.45rem + 4.2vw, 4.75rem);
+      --headline-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.55vw, 1.45rem);
+      --body-size: clamp(1.03rem, 0.98rem + 0.22vw, 1.15rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.14vw, 0.8125rem);
+
+      /* Espaçamento */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Formas e efeitos */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.07);
+      --glass-blur: blur(16px);
+      --shadow-panel: 0 18px 45px rgba(0, 0, 0, 0.58);
+      --brass-glow: radial-gradient(circle at 86% 10%, rgba(223, 170, 91, 0.14), transparent 46%);
+      --sky-glow: radial-gradient(circle at 12% 45%, rgba(124, 196, 232, 0.08), transparent 48%);
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--positive) 13%, transparent);
+      --coral-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+
+      /* Movimento */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    /* Camada atmosférica dinâmica atrás dos painéis preto-transparentes */
+    .ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: var(--background);
+      background-image:
+        var(--brass-glow),
+        var(--sky-glow),
+        linear-gradient(var(--ambient-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--ambient-grid) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      background-position: 0 0, 0 0, center center, center center;
+    }
+
+    .page-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1220px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Painéis translúcidos Nocturne */
+    .panel {
+      background: var(--surface-container);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight), var(--shadow-panel);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .panel-low {
+      background: var(--surface-container-low);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .observation-well {
+      background: var(--surface-well);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    /* Tipografia */
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.06;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: var(--space-sm) 0 0 0;
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .muted-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .prose {
+      max-width: 65ch;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .prose-secondary {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Barra de navegação interna & controle de transparência */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--surface-container-low);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--panel-highlight);
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      border-radius: var(--rounded);
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      color: var(--primary);
+      background: var(--brass-tint);
+    }
+    .nav-link:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .opacity-control {
+      display: flex;
+      align-items: end;
+      gap: var(--space-md);
+    }
+    .control-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-field label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    input[type="range"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 24px;
+    }
+    input[type="text"],
+    textarea {
+      width: 100%;
+      background: var(--surface-well);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      padding: 0.6rem var(--space-md);
+      min-height: 44px;
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    input[type="text"]:focus-visible,
+    textarea:focus-visible,
+    button:focus-visible,
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Botões e Badges */
+    .btn-primary,
+    .btn-secondary,
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+    }
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .chip-btn {
+      background: var(--surface-well);
+      color: var(--on-surface-variant);
+      border: var(--hairline);
+    }
+    .chip-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+    .chip-btn.active {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--primary);
+      box-shadow: var(--panel-highlight);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+    .badge-sky {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 38%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border: 1px solid color-mix(in srgb, var(--positive) 38%, transparent);
+    }
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 38%, transparent);
+    }
+
+    /* Hero Header */
+    .hero-header {
+      padding: var(--space-xl);
+      background-color: var(--surface-container);
+      background-image: var(--brass-glow);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--panel-highlight), var(--shadow-panel);
+      display: grid;
+      gap: var(--space-xl);
+    }
+    .hero-top {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      padding-top: var(--space-lg);
+      border-top: var(--hairline);
+    }
+    .metric-tile {
+      background: var(--surface-well);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.6rem);
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    /* Seções */
+    .dossier-section {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-header {
+      display: grid;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+
+    /* Layout assimétrico Mapa + Painel Lateral */
+    .map-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .map-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    #geo-map-container {
+      width: 100%;
+      min-height: 440px;
+      height: 460px;
+      background: var(--map-ocean);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      position: relative;
+      overflow: hidden;
+    }
+    #geo-map-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #geo-map-svg:active { cursor: grabbing; }
+    .map-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .node-quick-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .node-detail-panel {
+      display: grid;
+      gap: var(--space-md);
+      min-height: 460px;
+      align-content: start;
+    }
+    .quote-block {
+      border-left: 2px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--brass-tint);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-size: 1.15rem;
+      line-height: 1.5;
+      color: var(--on-surface);
+    }
+
+    /* Seção 2: Mecanismos de Informação */
+    .case-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .case-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .mechanism-steps {
+      display: grid;
+      gap: var(--space-sm);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .mechanism-steps li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--surface-well);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      align-items: start;
+    }
+    .step-index {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      background: var(--brass-tint);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* Seção 3: Linha do Tempo & Gráfico */
+    .timeline-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    #suppression-chart-container {
+      width: 100%;
+      min-height: 300px;
+      height: 320px;
+      position: relative;
+    }
+    .timeline-stream {
+      display: grid;
+      gap: var(--space-sm);
+      max-height: 560px;
+      overflow-y: auto;
+      padding-right: var(--space-xs);
+    }
+    .timeline-item {
+      background: var(--surface-well);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .timeline-item:hover {
+      border-color: var(--primary);
+    }
+    .timeline-item-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Seção 4: Matriz Comparativa */
+    .axis-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .compare-col {
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .compare-col.polemic {
+      border-top: 2px solid var(--warning);
+    }
+    .compare-col.historiography {
+      border-top: 2px solid var(--positive);
+    }
+
+    /* Seção 5: Bibliografia Completa */
+    .bib-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .bib-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .bib-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--surface-well);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .bib-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-wrapper {
+      container-type: inline-size;
+    }
+    .bib-card {
+      height: 100%;
+      display: grid;
+      gap: var(--space-md);
+      align-content: space-between;
+      background: var(--surface-container);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      transition: border-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .bib-card.bookmarked {
+      border-color: var(--primary);
+      background: var(--surface-container-high);
+    }
+    .bib-card-top {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .bib-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .bib-author {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .bib-title {
+      font-family: var(--font-headline);
+      font-size: 1.38rem;
+      font-weight: 500;
+      line-height: 1.22;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .bib-pub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .bib-desc {
+      color: var(--on-surface-variant);
+      font-size: 0.96rem;
+      line-height: 1.58;
+      margin: 0;
+    }
+    .bib-note-box {
+      display: grid;
+      gap: var(--space-xs);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+    .bib-card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+    @container (max-width: 340px) {
+      .bib-card-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    /* Status inline feedback */
+    .status-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--positive);
+      min-height: 1.2em;
+    }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: var(--space-xl);
+      background: var(--surface-well);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: var(--space-md);
+      justify-items: center;
+    }
+
+    /* Rodapé */
+    .sources-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-xl);
+      padding-bottom: var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.92rem;
+    }
+
+    /* Animação de entrada */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .map-workspace,
+      .case-grid,
+      .timeline-layout,
+      .comparison-grid,
+      .bib-toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-sm);
+        gap: var(--space-xl);
+      }
+      .hero-header,
+      .panel,
+      .panel-low {
+        padding: var(--space-md);
+      }
+      #geo-map-container {
+        min-height: 340px;
+        height: 360px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+
+  <div class="page-grid">
+    <!-- Navegação e Controle de Fundo Preto Transparente -->
+    <nav class="top-bar" aria-label="Navegação do Dossiê">
+      <div class="nav-links">
+        <a class="nav-link" href="#mapa-geopolitico"><i data-lucide="compass" aria-hidden="true"></i> Cartografia</a>
+        <a class="nav-link" href="#mecanismos"><i data-lucide="eye" aria-hidden="true"></i> Testemunhos</a>
+        <a class="nav-link" href="#cronologia"><i data-lucide="clock" aria-hidden="true"></i> Supressão 1754–1814</a>
+        <a class="nav-link" href="#historiografia"><i data-lucide="scale" aria-hidden="true"></i> Mito &amp; Crítica</a>
+        <a class="nav-link" href="#bibliografia"><i data-lucide="book-open" aria-hidden="true"></i> Bibliografia (9)</a>
+      </div>
+
+      <div class="opacity-control">
+        <div class="control-field">
+          <label for="glass-opacity-slider">Transparência do Vidro Preto (<span id="glass-opacity-value">72%</span>)</label>
+          <input type="range" id="glass-opacity-slider" min="45" max="94" value="72" oninput="updateGlassOpacity(this.value)">
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero-header">
+      <div class="hero-top">
+        <span class="coord-label">DOSSIÊ HISTÓRICO &amp; GEOPOLÍTICO · 1540–2001 · ROMA · TURIM · LONDRES · WASHINGTON</span>
+        <h1 class="title">Os Jesuítas e a <em>Geopolítica</em> Mundial</h1>
+        <p class="deck-brass">ENTRE A DIPLOMACIA DO PODER, A LITERATURA DE INTRIGA E A CRÍTICA HISTORIOGRÁFICA</p>
+        <p class="prose">
+          Fundada em 1540 com o mandato de formar elites e atuar como conselheira de governantes —
+          <em>“confessores dos poderosos e mestres de seus filhos”</em> —, a Companhia de Jesus
+          ocupou simultaneamente o centro das disputas de Estado modernas e o epicentro de uma das
+          tradições polêmicas mais persistentes do Ocidente. Este dossiê interativo examina a
+          cartografia dessas redes, os relatos internos do século XIX, a crise da supressão
+          setecentista e o contraste rigoroso entre narrativas conspiratórias e verificação historiográfica.
+        </p>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="metric-tile">
+          <span class="coord-label">Fundação da Ordem</span>
+          <span class="metric-value">1540</span>
+          <span class="muted-label">Carta apostólica e ensino das elites</span>
+        </div>
+        <div class="metric-tile">
+          <span class="coord-label">Efetivo Suprimido (1773)</span>
+          <span class="metric-value">22.589</span>
+          <span class="muted-label">Incluindo 3.000 missionários globais</span>
+        </div>
+        <div class="metric-tile">
+          <span class="coord-label">Supressão Papal</span>
+          <span class="metric-value">41 anos</span>
+          <span class="muted-label">De Clemente XIV (1773) a Pio VII (1814)</span>
+        </div>
+        <div class="metric-tile">
+          <span class="coord-label">Acervo Bibliográfico</span>
+          <span class="metric-value">9 obras</span>
+          <span class="muted-label">Geopolítica, polêmica e historiografia</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Seção 1: Mapa Geopolítico Vetorial Interativo -->
+    <section id="mapa-geopolitico" class="dossier-section panel reveal-section">
+      <div class="section-header">
+        <span class="coord-label">01 · CARTOGRAFIA INTERATIVA · PROJEÇÃO NATURAL EARTH</span>
+        <h2 class="section-title">De Roma a Washington: os polos geográficos das narrativas de influência</h2>
+        <p class="prose-secondary">
+          Explore os nove epicentros citados nos relatos de egressos (Leone, Achilli, Desanctis), nas
+          expulsões setecentistas e nas teses geopolíticas de Edmond Paris, Samuel Morse, Burke McCarty
+          e F. Tupper Saussy. Selecione um foco regional ou clique diretamente nos nós do mapa.
+        </p>
+      </div>
+
+      <div class="map-workspace">
+        <div>
+          <div class="map-controls-bar" role="group" aria-label="Filtros de enquadramento do mapa">
+            <button type="button" class="chip-btn active" id="btn-region-global" onclick="focusMapRegion('global', this)">Visão Global</button>
+            <button type="button" class="chip-btn" id="btn-region-europe" onclick="focusMapRegion('europe', this)">Eixo Roma–Turim–Europa</button>
+            <button type="button" class="chip-btn" id="btn-region-atlantic" onclick="focusMapRegion('atlantic', this)">Expulsões &amp; Atlântico</button>
+            <button type="button" class="chip-btn" id="btn-region-americas" onclick="focusMapRegion('americas', this)">Eixo EUA–México</button>
+          </div>
+
+          <div id="geo-map-container" aria-label="Mapa geopolítico vetorial interativo">
+            <svg id="geo-map-svg" role="img" aria-label="Mapa vetorial dos polos históricos ligados aos jesuítas"></svg>
+          </div>
+
+          <div class="map-legend-bar">
+            <span>Fronteiras: Natural Earth (Domínio Público) · Arraste para mover</span>
+            <span class="coord-label">Nó ativo: <span id="map-active-coords">41.89° N, 12.48° E</span></span>
+          </div>
+
+          <div class="node-quick-list" id="node-quick-list" aria-label="Seleção rápida de polos geográficos"></div>
+        </div>
+
+        <aside class="observation-well node-detail-panel" aria-live="polite">
+          <div class="bib-card-meta">
+            <span class="badge badge-brass" id="node-epoch">1540–1921</span>
+            <span class="badge badge-sky" id="node-region-tag">Itália · Sede Central</span>
+          </div>
+          <h3 class="subhead" id="node-title">Roma — Chiesa del Gesù e Piazza del Gesù, 47</h3>
+          <p class="prose-secondary" id="node-summary"></p>
+          <blockquote class="quote-block" id="node-quote"></blockquote>
+          <div class="bib-note-box">
+            <span class="muted-label">Conexões &amp; Fontes no Dossiê</span>
+            <p class="prose-secondary" id="node-sources"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Seção 2: Mecanismos de Informação e Testemunhos Oitocentistas -->
+    <section id="mecanismos" class="dossier-section panel reveal-section">
+      <div class="section-header">
+        <span class="coord-label">02 · TESTEMUNHOS E ARQUITETURA DE INFORMAÇÃO · 1824–1921</span>
+        <h2 class="section-title">Confessionários, registros cifrados e táticas de penetração social</h2>
+        <p class="prose-secondary">
+          Os relatos de ex-noviços e ex-padres do século XIX descrevem uma metodologia sistemática de
+          coleta psicológica e adaptação política — antes mesmo da formalização da psicanálise moderna.
+          Alterne entre os três dossiês documentais abaixo.
+        </p>
+      </div>
+
+      <div class="case-tabs" role="tablist" aria-label="Estudos de caso dos testemunhos">
+        <button type="button" class="chip-btn active" role="tab" aria-selected="true" id="tab-case-leone" onclick="selectCase('leone', this)">1. Jacopo Leone (Chieri, 1824)</button>
+        <button type="button" class="chip-btn" role="tab" aria-selected="false" id="tab-case-achilli" onclick="selectCase('achilli', this)">2. Giacinto Achilli (Tivoli &amp; Londres, 1833–1852)</button>
+        <button type="button" class="chip-btn" role="tab" aria-selected="false" id="tab-case-desanctis" onclick="selectCase('desanctis', this)">3. Luigi Desanctis &amp; Piazza del Gesù (1852–1921)</button>
+      </div>
+
+      <div class="case-grid" id="case-display" aria-live="polite">
+        <div class="panel-low" style="display: grid; gap: var(--space-md);">
+          <div class="bib-card-meta">
+            <span class="badge badge-brass" id="case-badge">Testemunho de Noviciado · 1824</span>
+            <span class="coord-label" id="case-location">Chieri, Turim, Itália</span>
+          </div>
+          <h3 class="subhead" id="case-title"></h3>
+          <p class="prose" id="case-narrative"></p>
+          <blockquote class="quote-block" id="case-quote"></blockquote>
+          <p class="muted-label" id="case-reference"></p>
+        </div>
+
+        <div class="observation-well" style="display: grid; gap: var(--space-md);">
+          <span class="coord-label">Etapas Operacionais Descritas no Relato</span>
+          <ol class="mechanism-steps" id="case-steps"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção 3: Cronologia e Supressão Setecentista -->
+    <section id="cronologia" class="dossier-section panel reveal-section">
+      <div class="section-header">
+        <span class="coord-label">03 · DINÂMICA HISTÓRICA · 1540–2001</span>
+        <h2 class="section-title">Ondas de expulsão (1754–1773), restauração (1814) e repercussão moderna</h2>
+        <p class="prose-secondary">
+          Antes da supressão formal pelo papa Clemente XIV em 1773, sucessivas coroas católicas
+          expulsaram a Ordem de seus territórios. Acompanhe o gráfico da crise setecentista e filtre
+          a linha do tempo geopolítica por eixo temático.
+        </p>
+      </div>
+
+      <div class="timeline-layout">
+        <div class="observation-well" style="display: grid; gap: var(--space-md);">
+          <div class="bib-card-meta">
+            <span class="coord-label">Ciclo de Expulsões e Supressão (1754–1814)</span>
+            <span class="badge badge-sky">41 anos sem reconhecimento papal</span>
+          </div>
+          <div id="suppression-chart-container">
+            <canvas id="suppression-chart" aria-label="Gráfico cronológico das expulsões e restauração dos jesuítas"></canvas>
+          </div>
+          <p class="prose-secondary" style="font-size: 0.9rem;">
+            Em 21 de julho de 1773, o breve <em>Dominus ac Redemptor</em> dissolveu uma estrutura global
+            de 22.589 jesuítas (dos quais 3.000 missionários). A Ordem só seria integralmente restaurada
+            por Pio VII em 1814 — embora, segundo autores críticos como David Daniels e Dale K. Van Kley
+            (sob óticas opostas), suas redes tenham permanecido ativas no intervalo.
+          </p>
+        </div>
+
+        <div style="display: grid; gap: var(--space-md);">
+          <div class="map-controls-bar" role="group" aria-label="Filtrar marcos cronológicos">
+            <button type="button" class="chip-btn active" onclick="filterTimeline('all', this)">Todos (12)</button>
+            <button type="button" class="chip-btn" onclick="filterTimeline('suppression', this)">Supressão &amp; Política</button>
+            <button type="button" class="chip-btn" onclick="filterTimeline('testimony', this)">Relatos Internos</button>
+            <button type="button" class="chip-btn" onclick="filterTimeline('anglo', this)">Eixo EUA–Inglaterra</button>
+            <button type="button" class="chip-btn" onclick="filterTimeline('eschatology', this)">Escatologia &amp; Crítica</button>
+          </div>
+
+          <div class="timeline-stream" id="timeline-stream" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção 4: Matriz Comparativa (Polêmica vs. Historiografia) -->
+    <section id="historiografia" class="dossier-section panel reveal-section">
+      <div class="section-header">
+        <span class="coord-label">04 · VERIFICAÇÃO CRUZADA · POLÊMICA VS. HISTORIOGRAFIA</span>
+        <h2 class="section-title">Como o “mito jesuítico” foi construído, reinterpretado e contestado</h2>
+        <p class="prose-secondary">
+          Para compreender o tema com rigor, é indispensável colocar lado a lado as alegações da
+          literatura geopolítica/conspiratória e os achados da historiografia acadêmica moderna
+          (Cubitt, Pavone, Van Kley), além da própria análise textual sobre profecia bíblica.
+        </p>
+      </div>
+
+      <div class="axis-selector" role="group" aria-label="Selecionar eixo temático de comparação">
+        <button type="button" class="chip-btn active" onclick="selectAxis('monita', this)">1. Monita Secreta (1612–1614)</button>
+        <button type="button" class="chip-btn" onclick="selectAxis('suppression', this)">2. Supressão (1773) e Revolução</button>
+        <button type="button" class="chip-btn" onclick="selectAxis('politics', this)">3. França &amp; EUA no Séc. XIX</button>
+        <button type="button" class="chip-btn" onclick="selectAxis('eschatology', this)">4. Escatologia: Alcázar, Ribera e Lacunza</button>
+      </div>
+
+      <div class="comparison-grid" id="comparison-grid" aria-live="polite">
+        <article class="observation-well compare-col polemic">
+          <div class="bib-card-meta">
+            <span class="badge badge-coral">Narrativa Polêmica / Geopolítica</span>
+            <span class="muted-label" id="axis-polemic-source"></span>
+          </div>
+          <h3 class="subhead" id="axis-polemic-title"></h3>
+          <p class="prose-secondary" id="axis-polemic-text"></p>
+        </article>
+
+        <article class="observation-well compare-col historiography">
+          <div class="bib-card-meta">
+            <span class="badge badge-mint">Verificação Historiográfica / Textual</span>
+            <span class="muted-label" id="axis-hist-source"></span>
+          </div>
+          <h3 class="subhead" id="axis-hist-title"></h3>
+          <p class="prose-secondary" id="axis-hist-text"></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Seção 5: Bibliografia Completa Interativa -->
+    <section id="bibliografia" class="dossier-section panel reveal-section">
+      <div class="section-header">
+        <span class="coord-label">05 · BIBLIOGRAFIA COMPLETA ANOTADA · 9 OBRAS ESSENCIAIS</span>
+        <h2 class="section-title">Repertório bibliográfico: geopolítica, polêmica histórica e verificação crítica</h2>
+        <p class="prose-secondary">
+          Consulte as nove referências completas organizadas por categoria. Você pode filtrar por
+          tradição editorial, buscar por autor ou século, copiar a referência formatada, marcar obras
+          para estudo e salvar anotações pessoais no caderno do aplicativo.
+        </p>
+      </div>
+
+      <div class="bib-toolbar">
+        <div class="control-field">
+          <label for="bib-search-input">Filtrar bibliografia por autor, título, ano ou tema</label>
+          <input type="text" id="bib-search-input" placeholder="Ex.: Saussy, Monita, 1835, França, Lincoln…" oninput="updateBibSearch(this.value)">
+        </div>
+
+        <div class="bib-filter-row" role="group" aria-label="Categorias bibliográficas">
+          <button type="button" class="chip-btn active" onclick="filterBibliography('all', this)">Todas (9)</button>
+          <button type="button" class="chip-btn" onclick="filterBibliography('geopolitics', this)">Geopolítica (2)</button>
+          <button type="button" class="chip-btn" onclick="filterBibliography('polemic', this)">Polêmica Histórica (4)</button>
+          <button type="button" class="chip-btn" onclick="filterBibliography('historiography', this)">Historiografia (3)</button>
+          <button type="button" class="chip-btn" onclick="filterBibliography('saved', this)">Salvos (<span id="saved-count">0</span>)</button>
+        </div>
+      </div>
+
+      <div class="bib-actions-bar">
+        <div style="display: grid; gap: var(--space-xs);">
+          <span class="coord-label">Caderno de Pesquisa Persistente</span>
+          <span class="status-note" id="bib-status-msg">Marque obras ou adicione notas para salvar automaticamente na sua sessão.</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+          <button type="button" class="btn-secondary" onclick="exportResearchNotes()"><i data-lucide="download" aria-hidden="true"></i> Exportar Dossiê (.txt)</button>
+          <button type="button" class="btn-secondary" id="reset-notes-btn" onclick="resetResearchNotes(this)"><i data-lucide="rotate-ccw" aria-hidden="true"></i> Limpar Marcações</button>
+        </div>
+      </div>
+
+      <div class="bib-grid" id="bib-grid"></div>
+    </section>
+
+    <!-- Rodapé de Fontes -->
+    <footer class="sources-footer">
+      <span class="coord-label">NOTAS DE FONTE &amp; METODOLOGIA</span>
+      <p class="prose-secondary">
+        Fontes utilizadas neste dossiê: transcrições da série documental <em>“Jesuits, Parts 1–6”</em>
+        (narrada por David Daniels, Chick Tracts Official YouTube Channel), reunindo relatos históricos
+        de Jacopo Leone (1824), Giacinto Achilli (1851) e Luigi Francesco Desanctis (1852), além de
+        referências às obras de F. Tupper Saussy (2001), Edmond Paris (1975/1982), Hieronim Zahorowski
+        (atribuição tradicional da <em>Monita secreta</em>, c. 1612–1614), Samuel F. B. Morse (1835),
+        Andrew Steinmetz (1846), Burke McCarty (1922), Geoffrey Cubitt (1993), Sabina Pavone (2005) e
+        Dale K. Van Kley (2018).
+      </p>
+      <p class="muted-label">
+        Limites cartográficos: Natural Earth (domínio público) via D3.js e TopoJSON.
+      </p>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // Dados fundamentados nas fontes e na bibliografia completa
+    const GEO_NODES = [
+      {
+        id: `roma`,
+        name: `Roma (Chiesa del Gesù & Piazza del Gesù, 47)`,
+        coords: [12.4798, 41.8959],
+        epoch: `1540–1921`,
+        regionTag: `Itália · Sede Mundial`,
+        regionGroup: `europe`,
+        summary: `Sede mundial da Companhia de Jesus (Chiesa del Gesù). Em 1851, Giacinto Achilli descreveu 12 padres subindo aos confessionários ao amanhecer para ouvir criados, comerciantes e idosos, transformando rumores urbanos em registros sistemáticos. Entre 1908 e 1921, a facção maçônica italiana de Arturo Reghini instalou o Supremo Conselho do Rito Escocês Antigo e Aceito (RSAA) exatamente em frente à igreja, no nº 47 da Piazza del Gesù.`,
+        quote: `“Em menos de uma hora, todas as transações e mexericos da cidade são relatados nesses doze confessionários e levados para casa para serem examinados e registrados.”`,
+        sources: `Giacinto Achilli (1851); David Daniels (Partes 3 e 4); F. Tupper Saussy, Rulers of Evil (2001).`
+      },
+      {
+        id: `chieri`,
+        name: `Chieri / Turim (Noviciado de Primeira Provação)`,
+        coords: [7.8225, 45.0138],
+        epoch: `Setembro de 1824`,
+        regionTag: `Piemonte · Itália`,
+        regionGroup: `europe`,
+        summary: `Local onde o jovem prodígio Jacopo Leone (19 anos), admitido por recomendação do reitor holandês Jan Philip Roothaan (futuro Superior Geral entre 1829 e 1853), descobriu na biblioteca do reitor três fileiras ocultas de livros: “Confessions of the Novices”, “Confessions of Strangers” e “Enemies of the Society”. Oculto em um gabinete anexo, transcreveu em sua taquigrafia própria uma reunião estratégica liderada pelo Geral Aloysius Fortis.`,
+        quote: `“Que nosso primeiro cuidado seja mudar inteiramente a natureza de nossas táticas e dar um novo verniz à religião, parecendo fazer grandes concessões.”`,
+        sources: `Jacopo Leone, The Jesuit Conspiracy: The Secret Plan of the Order (relato de 1824); David Daniels (Partes 1 e 2).`
+      },
+      {
+        id: `tivoli`,
+        name: `Tivoli & Viterbo (Rede Local Italiana)`,
+        coords: [12.7966, 41.9632],
+        epoch: `1833`,
+        regionTag: `Lácio · Itália`,
+        regionGroup: `europe`,
+        summary: `Em setembro de 1833, o visitador dominicano Giacinto Achilli reencontrou em Tivoli seu antigo professor de literatura grega e romana, então jesuíta havia 15 anos. Durante caminhadas diárias, o jesuíta detalhou como um padre recém-chegado (como um jovem polonês recém-instalado havia seis meses) podia conhecer a biografia íntima de qualquer família ou nobre apenas consultando os registros locais da Ordem.`,
+        quote: `“Estou aqui há sete anos, nunca subi a escada de nenhuma casa do lugar e, contudo, conheço os assuntos de cada família que aqui reside.”`,
+        sources: `Giacinto Achilli, Dealings with the Inquisition (1851); David Daniels (Partes 3, 4 e 5).`
+      },
+      {
+        id: `londres`,
+        name: `Londres (Estratégia Anglicana & Polêmica)`,
+        coords: [-0.1276, 51.5072],
+        epoch: `1826–1852`,
+        regionTag: `Inglaterra · Eixo Britânico`,
+        regionGroup: `europe`,
+        summary: `Ponto focal da estratégia inglesa descrita tanto por Achilli quanto por Luigi Desanctis (1852): evitar ataques diretos aos anglicanos, elogiar semelhanças doutrinárias e redirecionar o clero para debates intermináveis sobre a “antiguidade cristã” para afastá-lo da Bíblia, enquanto se semeava discórdia com presbiterianos, batistas e metodistas. Em 1826, Edward Irving traduziu Lacunza em Londres; em 1846, Andrew Steinmetz publicou The Novitiate; e em 1852, Achilli venceu ação de difamação contra John Henry Newman.`,
+        quote: `“Como destruir o povo do Livro? Afastando o povo do próprio Livro por meio de investigações labirínticas sobre a antiguidade.”`,
+        sources: `Andrew Steinmetz (1846); Luigi Desanctis (1852); Giacinto Achilli (1851–1852); David Daniels (Partes 4, 5 e 6).`
+      },
+      {
+        id: `paris`,
+        name: `Paris & França (Supressão, Mito e Síntese)`,
+        coords: [2.3522, 48.8566],
+        epoch: `1764–1975`,
+        regionTag: `França · Debate Político`,
+        regionGroup: `europe`,
+        summary: `Após a expulsão de 1764 e a Revolução Francesa (1789), a França oitocentista tornou-se o laboratório clássico do antijesuitismo político analisado pelo historiador Geoffrey Cubitt (1993). Em 1798, o Codex Vaticanus foi levado de Roma para Paris sob Napoleão. No século XX, o autor francês Edmond Paris escreveu a obra traduzida pela Chick Publications em 1975/1982, atribuindo ao Vaticano e aos jesuítas papel central nos conflitos europeus e nas duas guerras mundiais.`,
+        quote: `“O mito da conspiração jesuítica funcionou na França do século XIX como linguagem política estruturante entre facções rivais.”`,
+        sources: `Geoffrey Cubitt, The Jesuit Myth (1993); Edmond Paris, The Secret History of the Jesuits (1975/1982); David Daniels (Parte 6).`
+      },
+      {
+        id: `lisboa`,
+        name: `Lisboa & Brasil (Primeiras Expulsões)`,
+        coords: [-9.1393, 38.7223],
+        epoch: `1754–1759`,
+        regionTag: `Império Português · Atlântico`,
+        regionGroup: `atlantic`,
+        summary: `O ciclo internacional de repressão estatal contra a Companhia de Jesus começou no mundo luso-brasileiro: expulsão do Brasil em 1754 e de Portugal metropolitano em 1759, antecipando as decisões da França (1764), Espanha e colônias (1767) e Parma (1768), que culminaram na pressão diplomática sobre Clemente XIV em 1773.`,
+        quote: `“Os conflitos entre coroas ilustradas, catolicismo reformista e a Companhia de Jesus desencadearam uma crise transnacional antes de 1773.”`,
+        sources: `Dale K. Van Kley, Reform Catholicism and the International Suppression of the Jesuits (2018); David Daniels (Parte 6).`
+      },
+      {
+        id: `cadis`,
+        name: `Madri & Cádis (Expulsão Espanhola e Manuscrito de Lacunza)`,
+        coords: [-6.2886, 36.5271],
+        epoch: `1767–1811`,
+        regionTag: `Espanha · Iluminismo`,
+        regionGroup: `atlantic`,
+        summary: `Em 1767, os jesuítas foram expulsos da Espanha e de suas colônias — incluindo o chileno Manuel Lacunza, que no exílio escreveu “La venida del Mesías en gloria y majestad” (concluída em 1790). Em 1810–1811, sua obra circulou impressa pelo porto de Cádis sob o pseudônimo judaico “Rabbi Juan Josafat Ben-Ezra”, antes de ser incluída no Índex (1824) e traduzida em Londres (1826).`,
+        quote: `“Na Espanha e em suas colônias, a expulsão de 1767 antecedeu em seis anos o breve papal de supressão.”`,
+        sources: `David Daniels (Parte 6); Dale K. Van Kley (2018).`
+      },
+      {
+        id: `washington`,
+        name: `Washington & Nova York (EUA na Literatura Geopolítica)`,
+        coords: [-77.0369, 38.9072],
+        epoch: `1835–2001`,
+        regionTag: `Estados Unidos · Eixo Político`,
+        regionGroup: `americas`,
+        summary: `Nos EUA, a suspeita política contra o papado e os jesuítas atravessa três marcos bibliográficos distintos: em 1835, Samuel F. B. Morse alertou para uma “conspiração estrangeira contra as liberdades dos EUA”; em 1922, Burke McCarty vinculou o assassinato de Abraham Lincoln a tramas jesuíticas; e em 2001, F. Tupper Saussy sustentou em “Rulers of Evil” que a Companhia de Jesus exerce influência decisiva sobre a política externa norte-americana e a Revolução Americana.`,
+        quote: `“Segure a maçonaria contra a luz e não deixará de ver a marca d'água do papado negro.” — F. Tupper Saussy`,
+        sources: `Samuel F. B. Morse (1835); Burke McCarty (1922); F. Tupper Saussy (2001); David Daniels (Parte 3).`
+      },
+      {
+        id: `cuernavaca`,
+        name: `Cuernavaca (Morelos, México)`,
+        coords: [-99.2216, 18.9242],
+        epoch: `1982`,
+        regionTag: `México · Relato Contemporâneo`,
+        regionGroup: `americas`,
+        summary: `Episódio narrado por David Daniels em “Why They Changed the Bible” e na Parte 4 da série: durante um curso intensivo de espanhol na Universidad Cuauhnahuac, seu jovem instrutor revelou no último dia falar inglês e ser sacerdote jesuíta, afirmando que a Ordem guia e formula o consenso que o papa posteriormente proclama como doutrina.`,
+        quote: `“Eu sou um padre jesuíta... nós não estamos sob o papa, nós dirigimos o papa.”`,
+        sources: `David Daniels, relato de 1982 (Jesuits, Part 4: Out of the Shadows).`
+      }
+    ];
+
+    const CASE_STUDIES = {
+      leone: {
+        badge: `Testemunho de Noviciado · Setembro de 1824`,
+        location: `Casa de Primeira Provação · Chieri, Turim, Itália`,
+        title: `Jacopo Leone: a taquigrafia oculta e a mudança de táticas de 1824`,
+        narrative: `Com apenas 19 anos, o estudante prodígio Jacopo Leone — inventor de um sistema próprio de taquigrafia — foi entrevistado por Jan Philip Roothaan SJ (reitor em Turim e futuro Superior Geral de 1829 a 1853). Submetido ao isolamento dos Exercícios de Santo Inácio até a exaustão física e espiritual, entrou no apartamento aberto do reitor em busca de permissão para caminhar no jardim e descobriu, atrás de duas fileiras de livros comuns, volumes encadernados de modo singular. Pouco depois, escondido em um gabinete lateral com papel e pena, ouviu e anotou integralmente a reunião secreta liderada pelo Superior Geral Aloysius Fortis (1820–1829).`,
+        quote: `“Nosso grande objetivo em primeiro lugar é estudar profundamente e levar à perfeição a arte de nos tornarmos ao mesmo tempo necessários e formidáveis aos poderes constituídos.”`,
+        reference: `Fonte: Jacopo Leone, The Jesuit Conspiracy: The Secret Plan of the Order · Transcrições de David Daniels (Partes 1 e 2).`,
+        steps: [
+          { num: `01`, title: `Sondagem Psicológica Prévia`, body: `Antes de admitir o candidato, Roothaan conduziu conversas afáveis para sondar sua consciência, desejos e disposição à obediência total — descrita por Leone como análise psicológica anterior a Freud.` },
+          { num: `02`, title: `Imersão nos Exercícios e Isolamento`, body: `Com janelas fechadas e jejum/vinho espesso, o “anjo da guarda” (padre supervisor) apresentava o mundo exterior como pestilência e exigia a renúncia absoluta da própria vontade.` },
+          { num: `03`, title: `Dossiês Cifrados em Alfabeto`, body: `Os registros ocultos (“Confessions of the Novices” e “Confessions of Strangers”) classificavam temperamentos por metáforas de construção (duro, frágil, maleável) para direcionar novos confessores.` },
+          { num: `04`, title: `Reescrita da História e Verniz Moderno`, body: `Na sessão gravada em taquigrafia, um orador irlandês propôs recrutar estadistas e historiadores para “dourar as águas amargas da Idade Média” e moldar o povo em ciclos de três gerações.` }
+        ]
+      },
+      achilli: {
+        badge: `Relato de Ex-Visitador Dominicano · 1833–1860`,
+        location: `Viterbo · Tivoli · Roma · Londres`,
+        title: `Giacinto Achilli: os doze confessionários da Gesù e o plano para a Inglaterra`,
+        narrative: `Educado em Viterbo e encarregado de apaziguar conflitos na ordem dominicana, Giacinto Achilli reencontrou seu antigo professor de literatura — agora jesuíta veterano — em Tivoli em 1833. Em caminhadas sucessivas (depois proibidas em público pelo superior), o jesuíta descreveu como a Ordem superava a polícia italiana e a Inquisição obtendo informações voluntárias no confessionário, além de delinear a estratégia específica para enfraquecer o protestantismo britânico. Após romper com Roma e publicar “Dealings with the Inquisition” (1851), Achilli processou John Henry Newman por difamação em Londres (vencendo por ausência de prova documental de Wiseman) e desapareceu definitivamente em 1860.`,
+        quote: `“O espião é enganado por declarações falsas, o que não ocorre com o jesuíta... o que não conseguem saber dos homens, obtêm das mulheres; o que o pai oculta, o filho ou o criado revelam.”`,
+        reference: `Fonte: Giacinto Achilli, Dealings with the Inquisition (1851) · Transcrições de David Daniels (Partes 3, 4 e 5).`,
+        steps: [
+          { num: `01`, title: `Inteligência Matinal na Chiesa del Gesù`, body: `Ao raiar do dia, doze padres ocupavam os confessionários diante de criados, comerciantes e idosos, recolhendo em menos de uma hora o mapa de relações e mexericos de Roma.` },
+          { num: `02`, title: `Rotatividade de Professores e Memória Transferível`, body: `Um jovem jesuíta polonês recém-chegado a Tivoli havia seis meses já conhecia a biografia detalhada de damas da nobreza e autoridades locais graças aos cadernos de casos de consciência.` },
+          { num: `03`, title: `Aproximação aos Anglicanos (Episcopais)`, body: `Na Inglaterra, em vez de ataque frontal, a tática descrita consistia em elogiar as doutrinas anglicanas e enfatizar sua proximidade litúrgica com Roma.` },
+          { num: `04`, title: `Fomento à Discórdia entre Protestantes`, body: `Diante de presbiterianos, batistas e metodistas — tidos como irredutíveis —, a instrução era estimular atritos entre eles e os anglicanos para desviar o foco de Roma.` }
+        ]
+      },
+      desanctis: {
+        badge: `Testemunho de Censor do Santo Ofício & Controvérsia do “G”`,
+        location: `Roma (Universidade Romana & Piazza del Gesù, 47)`,
+        title: `Luigi Desanctis (1852) e o enigma geopolítico da Piazza del Gesù`,
+        narrative: `Durante 22 anos, Luigi Francesco Desanctis viveu entre sacerdotes afiliados aos jesuítas, atuou 15 anos como confessor em Roma e serviu por 10 anos como censor teológico da Inquisição, recebendo do próprio Geral Jan Philip Roothaan um tratado especial sobre os Exercícios (“pois és verdadeiramente um de nós”). Ao deixar a Igreja Romana em 1852, publicou “Popery and Jesuitism at Rome in the 19th Century”, descrevendo jesuítas infiltrados em todos os estratos da sociedade inglesa sob a máxima “omnia munda mundis”. Décadas depois, F. Tupper Saussy (2001) e David Daniels apontariam a instalação do Supremo Conselho do Rito Escocês (RSAA) por Arturo Reghini em 1908–1921 exatamente no nº 47 da Piazza del Gesù, em frente à matriz jesuíta.`,
+        quote: `“Isso foi planejado para ocupar o clero em investigações longas, laboriosas e abstrusas sobre a antiguidade cristã e aliená-lo de suas Bíblias.”`,
+        reference: `Fonte: Luigi F. Desanctis (1852); F. Tupper Saussy, Rulers of Evil (2001); David Daniels (Partes 3 e 5).`,
+        steps: [
+          { num: `01`, title: `Acesso Privilegiado ao Santo Ofício`, body: `Como examinador teológico da Inquisição por uma década, Desanctis presenciou processos, denúncias e confissões obtidas sob ameaça de tortura, conhecendo os bastidores da cúpula romana.` },
+          { num: `02`, title: `Disfarce Confessional na Inglaterra`, body: `Em suas cartas literárias de 1852, revelou que jesuítas operavam no Parlamento, no clero anglicano e no laicato inglês com respaldo casuístico de seus confessores.` },
+          { num: `03`, title: `Substituição da Escritura pela Patrística`, body: `Ao atrair teólogos britânicos para disputas minuciosas sobre os “Pais da Igreja”, buscava-se diluir a adesão estrita aos 39 Artigos e à autoridade bíblica.` },
+          { num: `04`, title: `O Símbolo “G” e a Piazza del Gesù, 47`, body: `Na leitura geopolítica de Saussy (2001) e Daniels, o “G” maçônico ecoaria “Gesù” — simbolizado pela vizinhança física entre a Igreja do Gesù e a sede do Rito Escocês de Reghini (1921).` }
+        ]
+      }
+    };
+
+    const TIMELINE_EVENTS = [
+      { year: `1540`, category: `suppression`, tag: `Fundação`, title: `Carta fundacional da Companhia de Jesus`, detail: `A Ordem é estruturada com a missão expressa de atuar como “confessores dos poderosos e mestres de seus filhos”, combinando ensino das elites e ação diplomática.` },
+      { year: `1612–1614`, category: `testimony`, tag: `Texto Apócrifo`, title: `Circulação da Monita Secreta (atrib. Hieronim Zahorowski)`, detail: `Aparece como suposto manual secreto de conquista de poder e heranças; historiadores modernos como Sabina Pavone (2005) demonstram tratar-se de falsificação polêmica.` },
+      { year: `1754–1768`, category: `suppression`, tag: `Expulsões Estatais`, title: `Expulsões em cadeia nas monarquias católicas`, detail: `A Ordem é banida do Brasil (1754), Portugal (1759), França (1764), Espanha e suas colônias (1767) e Parma (1768), conforme analisado por Dale K. Van Kley (2018).` },
+      { year: `1773`, category: `suppression`, tag: `Breve Papal`, title: `Dominus ac Redemptor: supressão pelo papa Clemente XIV`, detail: `Em 21 de julho de 1773, Clemente XIV suprime oficialmente os 22.589 jesuítas (3.000 missionários) e aprisiona o Geral Lorenzo Ricci; o papa morre em setembro de 1774.` },
+      { year: `1790–1826`, category: `eschatology`, tag: `Escatologia`, title: `Obras de Manuel Lacunza circulam de Cádis a Londres`, detail: `Exilado em 1767, o jesuíta chileno conclui em 1790 tratado sobre o milênio; impresso em Cádis (1810–1811) sob pseudônimo judaico e traduzido ao inglês por Edward Irving em 1826.` },
+      { year: `1814`, category: `suppression`, tag: `Restauração`, title: `Pio VII restaura integralmente a Companhia de Jesus`, detail: `Após 41 anos de supressão oficial e o tumulto da Revolução Francesa e das guerras napoleônicas, a Ordem retoma estatuto pleno na Igreja Católica.` },
+      { year: `1824`, category: `testimony`, tag: `Relato de Chieri`, title: `Jacopo Leone registra o encontro secreto de Aloysius Fortis`, detail: `O noviço de 19 anos descobre os livros de confissões na biblioteca do reitor Roothaan e estenografa o plano de mudança tática da Ordem diante da modernidade.` },
+      { year: `1835`, category: `anglo`, tag: `EUA · Polêmica`, title: `Samuel F. B. Morse publica Foreign Conspiracy`, detail: `O inventor e pintor norte-americano publica obra clássica do antijesuitismo político nos Estados Unidos do século XIX, alertando para influência europeia sobre a república.` },
+      { year: `1846–1852`, category: `testimony`, tag: `Londres & Roma`, title: `Steinmetz (1846), Achilli (1851) e Desanctis (1852)`, detail: `Série de publicações em Londres expondo o noviciado inglês, o sistema de informação dos confessionários romanos e as táticas junto ao clero anglicano.` },
+      { year: `1908–1921`, category: `anglo`, tag: `Roma · Piazza del Gesù`, title: `Arturo Reghini e a sede maçônica na Piazza del Gesù, 47`, detail: `Instalação de um ramo do Rito Escocês (RSAA) em frente à Chiesa del Gesù, elemento central na tese posterior de F. Tupper Saussy sobre nexos ocultos.` },
+      { year: `1922`, category: `anglo`, tag: `EUA · Polêmica`, title: `Burke McCarty publica The Suppressed Truth`, detail: `Publicado em Washington, associa o assassinato de Abraham Lincoln a conspirações jesuíticas, tornando-se referência recorrente na literatura conspiratória posterior.` },
+      { year: `1975–2018`, category: `eschatology`, tag: `Síntese & Crítica`, title: `Edmond Paris, Saussy e a nova historiografia (Cubitt, Pavone, Van Kley)`, detail: `Enquanto Paris (1975/1982) e Saussy (2001) ampliam a chave conspiratória para guerras mundiais e política dos EUA, Cubitt (1993), Pavone (2005) e Van Kley (2018) examinam os mecanismos históricos do mito.` }
+    ];
+
+    const COMPARISON_AXES = {
+      monita: {
+        polemicSource: `Jacopo Leone (1824) · Literatura Antijesuítica`,
+        polemicTitle: `Código operacional oculto da Companhia`,
+        polemicText: `Na narrativa polêmica e no relato de Jacopo Leone sobre o livro “Confessions of Strangers”, a “Monita Secreta” funcionaria como um manual prático secreto seguido pelos jesuítas desde o início do século XVII para captar heranças de viúvas e nobres, dirigir consciências de poderosos e substituir agentes desgastados sem perder controle sobre as cidades.`,
+        histSource: `Sabina Pavone (2005) · Institute of Jesuit Sources`,
+        histTitle: `Texto apócrifo forjado no início do século XVII`,
+        histText: `Em “The Wily Jesuits and the Monita Secreta: The Forged Secret Instructions of the Jesuits, Myth and Reality”, Sabina Pavone reconstrói a gênese documental da obra (tradicionalmente atribuída ao ex-jesuíta Hieronim Zahorowski, c. 1612–1614). A historiografia demonstra tratar-se de uma falsificação satírica e polêmica cuja longa recepção alimentou a imagem do “jesuíta maquiavélico”.`
+      },
+      suppression: {
+        polemicSource: `David Daniels (Parte 6) · Edmond Paris (1975/1982)`,
+        polemicTitle: `Retaliação oculta e subversão das coroas`,
+        polemicText: `Essa vertente destaca a sequência abrupta de mortes papais (Clemente XIV em 1774, meses após o breve de 1773; Pio VI em 1799 no cárcere francês) e sugere que supostos “ex-jesuítas” — além de Adam Weishaupt (1773) — mantiveram atuação subterrânea durante os 41 anos de supressão e influenciaram a eclosão da Revolução Francesa.`,
+        histSource: `Dale K. Van Kley (2018) · Yale University Press`,
+        histTitle: `Conflito real entre catolicismo reformista e Iluminismo`,
+        histText: `Em “Reform Catholicism and the International Suppression of the Jesuits in Enlightenment Europe”, Dale K. Van Kley analisa as tensões políticas, teológicas e jurisdicionais concretas que opuseram coroas absolutistas iluministas, setores jansenistas/reformistas do próprio catolicismo e a Companhia de Jesus — diferenciando os interesses de Estado das narrativas conspiratórias formadas no processo.`
+      },
+      politics: {
+        polemicSource: `Samuel F. B. Morse (1835) · Burke McCarty (1922) · F. Tupper Saussy (2001)`,
+        polemicTitle: `Infiltração republicana e eixo Roma–Washington`,
+        polemicText: `Desde Morse (1835), passando por McCarty (1922) sobre Abraham Lincoln até Saussy (2001) em “Rulers of Evil”, essa linhagem sustenta que o papado e os jesuítas buscaram influenciar instituições norte-americanas, redes maçônicas (Piazza del Gesù) e a política externa dos Estados Unidos desde a Revolução Americana.`,
+        histSource: `Geoffrey Cubitt (1993) · Oxford University Press`,
+        histTitle: `A anatomia política da teoria conspiratória`,
+        histText: `Em “The Jesuit Myth: Conspiracy Theory and Politics in Nineteenth-Century France”, Geoffrey Cubitt examina como o “mito jesuítico” operou como estrutura retórica de mobilização política no século XIX: ao atribuir crises complexas e derrotas partidárias a uma sociedade secreta onipresente, facções rivais simplificavam conflitos institucionais e legitimavam agendas próprias.`
+      },
+      eschatology: {
+        polemicSource: `Acusações populares na internet sobre Alcázar e Ribera`,
+        polemicTitle: `“O futurismo ou o arrebatamento seriam invenções jesuítas”`,
+        polemicText: `Um argumento frequente em debates teológicos modernos afirma que os jesuítas espanhóis Luis de Alcázar (preterismo, 1554–1613) e Francisco Ribera (1537–1591) ou Manuel Lacunza (1731–1801) teriam fabricado o futurismo e a doutrina do arrebatamento pré-tribulacional para desviar a atenção protestante do papado como Anticristo.`,
+        histSource: `Análise textual de David Daniels (Jesuits, Part 6)`,
+        histTitle: `Falácia de “culpa por associação” e distorção textual`,
+        histText: `Daniels observa que Ribera defendia na verdade o amilenismo agostiniano, que Lacunza negava um Anticristo individual (vendo-o como um “corpo moral”) e que nem Edward Irving nem John Nelson Darby citaram Ribera. Para ele, rotular ideias por mera coincidência histórica é “turvar as águas” (muddying the waters), lembrando que católicos já haviam explorado preterismo, historicismo (Joaquim de Fiore), amilenismo e futurismo.`
+      }
+    };
+
+    const BIBLIOGRAPHY = [
+      {
+        id: `saussy-2001`,
+        category: `geopolitics`,
+        categoryLabel: `Geopolítica & Síntese`,
+        author: `SAUSSY, F. Tupper.`,
+        title: `Rulers of Evil: Useful Knowledge About Governing Bodies.`,
+        pub: `HarperCollins / edições independentes, 2001.`,
+        year: 2001,
+        description: `Argumenta que a Companhia de Jesus e o papado exercem influência decisiva sobre a política externa dos EUA e reinterpreta a Revolução Americana sob essa chave. (Disponível para empréstimo/consulta no Internet Archive.)`
+      },
+      {
+        id: `paris-1975`,
+        category: `geopolitics`,
+        categoryLabel: `Geopolítica & Síntese`,
+        author: `PARIS, Edmond.`,
+        title: `The Secret History of the Jesuits.`,
+        pub: `Chick Publications (com edições em inglês a partir de 1975/1982; traduzido do francês).`,
+        year: 1975,
+        description: `Reúne narrativas de intriga geopolítica e atribui ao Vaticano e aos jesuítas responsabilidade por conflitos europeus e guerras mundiais. (Há PDF em The Secret History of Jesuits (1975).)`
+      },
+      {
+        id: `zahorowski-1612`,
+        category: `polemic`,
+        categoryLabel: `Literatura Conspiratória e Polêmica`,
+        author: `ZAHOROWSKI, Hieronim (atribuição tradicional);`,
+        title: `Monita privata / Monita secreta Societatis Jesu.`,
+        pub: `Circulação inicial c. 1612–1614.`,
+        year: 1614,
+        description: `Circulou a partir do início do século XVII (c. 1612–1614) como supostas regras secretas de expansão de poder; historiadores tratam o texto como apócrifo/falsificação.`
+      },
+      {
+        id: `morse-1835`,
+        category: `polemic`,
+        categoryLabel: `Literatura Conspiratória e Polêmica`,
+        author: `MORSE, Samuel F. B.`,
+        title: `Foreign Conspiracy Against the Liberties of the United States.`,
+        pub: `1835.`,
+        year: 1835,
+        description: `Exemplo clássico do antijesuitismo político nos EUA do século XIX.`
+      },
+      {
+        id: `steinmetz-1846`,
+        category: `polemic`,
+        categoryLabel: `Literatura Conspiratória e Polêmica`,
+        author: `STEINMETZ, Andrew.`,
+        title: `The Novitiate, or, A Year Among the English Jesuits.`,
+        pub: `Londres, 1846.`,
+        year: 1846,
+        description: `Relato polêmico sobre a Ordem e suas constituições.`
+      },
+      {
+        id: `mccarty-1922`,
+        category: `polemic`,
+        categoryLabel: `Literatura Conspiratória e Polêmica`,
+        author: `MCCARTY, Burke.`,
+        title: `The Suppressed Truth About the Assassination of Abraham Lincoln.`,
+        pub: `Washington, 1922.`,
+        year: 1922,
+        description: `Associa o crime a tramas jesuíticas, tema recorrente na literatura conspiratória posterior.`
+      },
+      {
+        id: `cubitt-1993`,
+        category: `historiography`,
+        categoryLabel: `Estudos Historiográficos sobre o Mito`,
+        author: `CUBITT, Geoffrey.`,
+        title: `The Jesuit Myth: Conspiracy Theory and Politics in Nineteenth-Century France.`,
+        pub: `Oxford University Press, 1993.`,
+        year: 1993,
+        description: `Analisa a estrutura e o uso político do mito da conspiração jesuítica na França oitocentista.`
+      },
+      {
+        id: `pavone-2005`,
+        category: `historiography`,
+        categoryLabel: `Estudos Historiográficos sobre o Mito`,
+        author: `PAVONE, Sabina.`,
+        title: `The Wily Jesuits and the Monita Secreta: The Forged Secret Instructions of the Jesuits, Myth and Reality.`,
+        pub: `Institute of Jesuit Sources, 2005.`,
+        year: 2005,
+        description: `Reconstrói a gênese e a recepção do texto apócrifo.`
+      },
+      {
+        id: `vankley-2018`,
+        category: `historiography`,
+        categoryLabel: `Estudos Historiográficos sobre o Mito`,
+        author: `VAN KLEY, Dale K.`,
+        title: `Reform Catholicism and the International Suppression of the Jesuits in Enlightenment Europe.`,
+        pub: `Yale University Press, 2018.`,
+        year: 2018,
+        description: `Examina os conflitos reais e as narrativas conspiratórias que cercaram a supressão da Ordem no século XVIII.`
+      }
+    ];
+
+    // Estado da aplicação (persistido via notebookAppApi)
+    let appState = {
+      glassOpacity: 72,
+      activeNodeId: `roma`,
+      activeCaseId: `leone`,
+      activeAxisId: `monita`,
+      bibCategory: `all`,
+      bibSearch: ``,
+      bookmarkedIds: [],
+      notesById: {}
+    };
+
+    let mapSvg, mapGroup, mapProjection, mapPath, mapZoom;
+    let currentTimelineFilter = `all`;
+    let suppressionChartInstance = null;
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    async function saveUserState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Silencioso fora de ambiente compatível
+        }
+      }
+    }
+
+    function applyGlassOpacity(pct) {
+      const clamped = Math.max(45, Math.min(94, Number(pct) || 72));
+      const alpha = (clamped / 100).toFixed(2);
+      document.documentElement.style.setProperty(`--glass-alpha`, alpha);
+      const valEl = document.getElementById(`glass-opacity-value`);
+      if (valEl) valEl.textContent = `${clamped}%`;
+      const sliderEl = document.getElementById(`glass-opacity-slider`);
+      if (sliderEl) sliderEl.value = String(clamped);
+    }
+
+    function updateGlassOpacity(val) {
+      appState.glassOpacity = Number(val);
+      applyGlassOpacity(appState.glassOpacity);
+      saveUserState();
+    }
+
+    // --- Seção 1: Mapa Vetorial D3 + Natural Earth ---
+    function initGeoMap() {
+      const container = document.getElementById(`geo-map-container`);
+      const svgEl = document.getElementById(`geo-map-svg`);
+      if (!container || !svgEl || typeof d3 === `undefined` || typeof topojson === `undefined`) return;
+
+      const width = container.clientWidth || 680;
+      const height = container.clientHeight || 460;
+
+      mapSvg = d3.select(`#geo-map-svg`)
+        .attr(`viewBox`, `0 0 ${width} ${height}`)
+        .attr(`preserveAspectRatio`, `xMidYMid meet`);
+
+      mapSvg.selectAll(`*`).remove();
+      mapGroup = mapSvg.append(`g`);
+
+      mapProjection = d3.geoNaturalEarth1()
+        .scale(width * 0.21)
+        .translate([width / 2, height / 1.85]);
+      mapPath = d3.geoPath(mapProjection);
+
+      // Esfera e gratícula
+      mapGroup.append(`path`)
+        .datum({ type: `Sphere` })
+        .attr(`d`, mapPath)
+        .attr(`fill`, getCssToken(`--map-ocean`))
+        .attr(`stroke`, getCssToken(`--map-border`))
+        .attr(`stroke-width`, 0.8);
+
+      mapGroup.append(`path`)
+        .datum(d3.geoGraticule10())
+        .attr(`d`, mapPath)
+        .attr(`fill`, `none`)
+        .attr(`stroke`, getCssToken(`--map-graticule`))
+        .attr(`stroke-width`, 0.7);
+
+      mapZoom = d3.zoom()
+        .scaleExtent([1, 7])
+        .on(`zoom`, function (event) {
+          mapGroup.attr(`transform`, event.transform);
+        });
+      mapSvg.call(mapZoom);
+
+      fetch(`https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json`)
+        .then(function (r) { return r.json(); })
+        .then(function (topo) {
+          const countries = topojson.feature(topo, topo.objects.countries);
+
+          mapGroup.append(`g`)
+            .attr(`class`, `countries-layer`)
+            .selectAll(`path`)
+            .data(countries.features)
+            .join(`path`)
+            .attr(`d`, mapPath)
+            .attr(`fill`, getCssToken(`--map-land`))
+            .attr(`stroke`, getCssToken(`--map-border`))
+            .attr(`stroke-width`, 0.65);
+
+          // Arcos geodésicos partindo de Roma para os polos geopolíticos
+          const rome = GEO_NODES[0];
+          const linksLayer = mapGroup.append(`g`).attr(`class`, `links-layer`);
+          GEO_NODES.slice(1).forEach(function (target) {
+            const lineGeo = { type: `LineString`, coordinates: [rome.coords, target.coords] };
+            linksLayer.append(`path`)
+              .datum(lineGeo)
+              .attr(`d`, mapPath)
+              .attr(`fill`, `none`)
+              .attr(`stroke`, getCssToken(`--tertiary`))
+              .attr(`stroke-opacity`, 0.42)
+              .attr(`stroke-width`, 1.25)
+              .attr(`stroke-dasharray`, `4 4`);
+          });
+
+          // Marcadores dos nós
+          const nodesLayer = mapGroup.append(`g`).attr(`class`, `nodes-layer`);
+          const nodeGroups = nodesLayer.selectAll(`g`)
+            .data(GEO_NODES)
+            .join(`g`)
+            .attr(`class`, `geo-node`)
+            .attr(`tabindex`, `0`)
+            .attr(`role`, `button`)
+            .attr(`aria-label`, function (d) { return d.name; })
+            .style(`cursor`, `pointer`)
+            .on(`click`, function (event, d) {
+              selectGeoNode(d.id);
+            })
+            .on(`keydown`, function (event, d) {
+              if (event.key === `Enter` || event.key === ` `) {
+                event.preventDefault();
+                selectGeoNode(d.id);
+              }
+            });
+
+          nodeGroups.append(`circle`)
+            .attr(`class`, `node-halo`)
+            .attr(`cx`, function (d) { return mapProjection(d.coords)[0]; })
+            .attr(`cy`, function (d) { return mapProjection(d.coords)[1]; })
+            .attr(`r`, 9)
+            .attr(`fill`, getCssToken(`--primary`))
+            .attr(`fill-opacity`, 0.16);
+
+          nodeGroups.append(`circle`)
+            .attr(`class`, `node-dot`)
+            .attr(`cx`, function (d) { return mapProjection(d.coords)[0]; })
+            .attr(`cy`, function (d) { return mapProjection(d.coords)[1]; })
+            .attr(`r`, 4.5)
+            .attr(`fill`, getCssToken(`--tertiary`))
+            .attr(`stroke`, getCssToken(`--background`))
+            .attr(`stroke-width`, 1.5);
+
+          renderNodeQuickList();
+          selectGeoNode(appState.activeNodeId, false);
+        })
+        .catch(function () {
+          renderNodeQuickList();
+          selectGeoNode(appState.activeNodeId, false);
+        });
+    }
+
+    function renderNodeQuickList() {
+      const listEl = document.getElementById(`node-quick-list`);
+      if (!listEl) return;
+      listEl.innerHTML = GEO_NODES.map(function (n) {
+        const activeCls = n.id === appState.activeNodeId ? ` active` : ``;
+        return `<button type="button" class="chip-btn${activeCls}" data-node-id="${n.id}" onclick="selectGeoNode('${n.id}')">${n.name.split(` (`)[0]}</button>`;
+      }).join(``);
+    }
+
+    function selectGeoNode(nodeId, shouldSave) {
+      const node = GEO_NODES.find(function (n) { return n.id === nodeId; }) || GEO_NODES[0];
+      appState.activeNodeId = node.id;
+
+      const epochEl = document.getElementById(`node-epoch`);
+      const regionEl = document.getElementById(`node-region-tag`);
+      const titleEl = document.getElementById(`node-title`);
+      const summaryEl = document.getElementById(`node-summary`);
+      const quoteEl = document.getElementById(`node-quote`);
+      const sourcesEl = document.getElementById(`node-sources`);
+      const coordsEl = document.getElementById(`map-active-coords`);
+
+      if (epochEl) epochEl.textContent = node.epoch;
+      if (regionEl) regionEl.textContent = node.regionTag;
+      if (titleEl) titleEl.textContent = node.name;
+      if (summaryEl) summaryEl.textContent = node.summary;
+      if (quoteEl) quoteEl.textContent = node.quote;
+      if (sourcesEl) sourcesEl.textContent = node.sources;
+      if (coordsEl) {
+        const latDir = node.coords[1] >= 0 ? `N` : `S`;
+        const lonDir = node.coords[0] >= 0 ? `E` : `W`;
+        coordsEl.textContent = `${Math.abs(node.coords[1]).toFixed(2)}° ${latDir}, ${Math.abs(node.coords[0]).toFixed(2)}° ${lonDir}`;
+      }
+
+      document.querySelectorAll(`#node-quick-list .chip-btn`).forEach(function (btn) {
+        btn.classList.toggle(`active`, btn.dataset.nodeId === node.id);
+      });
+
+      if (mapGroup) {
+        mapGroup.selectAll(`.node-dot`)
+          .attr(`r`, function (d) { return d.id === node.id ? 6.5 : 4.5; })
+          .attr(`fill`, function (d) { return d.id === node.id ? getCssToken(`--primary`) : getCssToken(`--tertiary`); });
+        mapGroup.selectAll(`.node-halo`)
+          .attr(`r`, function (d) { return d.id === node.id ? 14 : 9; })
+          .attr(`fill-opacity`, function (d) { return d.id === node.id ? 0.34 : 0.14; });
+      }
+
+      if (shouldSave !== false) saveUserState();
+    }
+
+    function focusMapRegion(regionKey, btnEl) {
+      document.querySelectorAll(`#mapa-geopolitico .map-controls-bar .chip-btn`).forEach(function (b) {
+        b.classList.remove(`active`);
+      });
+      if (btnEl) btnEl.classList.add(`active`);
+      if (!mapSvg || !mapZoom || !mapProjection) return;
+
+      const container = document.getElementById(`geo-map-container`);
+      const w = (container && container.clientWidth) || 680;
+      const h = (container && container.clientHeight) || 460;
+
+      const presets = {
+        global: { lonLat: [-15, 28], scale: 1 },
+        europe: { lonLat: [8, 46], scale: 3.4 },
+        atlantic: { lonLat: [-22, 22], scale: 1.8 },
+        americas: { lonLat: [-86, 30], scale: 2.3 }
+      };
+      const cfg = presets[regionKey] || presets.global;
+      const pt = mapProjection(cfg.lonLat);
+      if (!pt) return;
+
+      const tx = w / 2 - cfg.scale * pt[0];
+      const ty = h / 2 - cfg.scale * pt[1];
+      const transform = cfg.scale === 1
+        ? d3.zoomIdentity
+        : d3.zoomIdentity.translate(tx, ty).scale(cfg.scale);
+
+      mapSvg.transition().duration(420).call(mapZoom.transform, transform);
+    }
+
+    // --- Seção 2: Estudos de Caso ---
+    function selectCase(caseKey, btnEl, shouldSave) {
+      const data = CASE_STUDIES[caseKey] || CASE_STUDIES.leone;
+      appState.activeCaseId = caseKey in CASE_STUDIES ? caseKey : `leone`;
+
+      document.querySelectorAll(`.case-tabs .chip-btn`).forEach(function (b) {
+        b.classList.remove(`active`);
+        b.setAttribute(`aria-selected`, `false`);
+      });
+      const targetBtn = btnEl || document.getElementById(`tab-case-${appState.activeCaseId}`);
+      if (targetBtn) {
+        targetBtn.classList.add(`active`);
+        targetBtn.setAttribute(`aria-selected`, `true`);
+      }
+
+      const badgeEl = document.getElementById(`case-badge`);
+      const locEl = document.getElementById(`case-location`);
+      const titleEl = document.getElementById(`case-title`);
+      const narEl = document.getElementById(`case-narrative`);
+      const quoteEl = document.getElementById(`case-quote`);
+      const refEl = document.getElementById(`case-reference`);
+      const stepsEl = document.getElementById(`case-steps`);
+
+      if (badgeEl) badgeEl.textContent = data.badge;
+      if (locEl) locEl.textContent = data.location;
+      if (titleEl) titleEl.textContent = data.title;
+      if (narEl) narEl.textContent = data.narrative;
+      if (quoteEl) quoteEl.textContent = data.quote;
+      if (refEl) refEl.textContent = data.reference;
+
+      if (stepsEl) {
+        stepsEl.innerHTML = data.steps.map(function (s) {
+          return `
+            <li>
+              <span class="step-index">${s.num}</span>
+              <div>
+                <strong style="color: var(--on-surface); display: block; margin-bottom: var(--space-xs);">${s.title}</strong>
+                <span class="prose-secondary" style="font-size: 0.94rem;">${s.body}</span>
+              </div>
+            </li>
+          `;
+        }).join(``);
+      }
+
+      if (shouldSave !== false) saveUserState();
+    }
+
+    // --- Seção 3: Linha do Tempo & Gráfico ---
+    function initSuppressionChart() {
+      const canvas = document.getElementById(`suppression-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      if (suppressionChartInstance) suppressionChartInstance.destroy();
+
+      const brass = getCssToken(`--data-1`);
+      const sky = getCssToken(`--data-2`);
+      const coral = getCssToken(`--data-4`);
+      const mint = getCssToken(`--data-3`);
+      const tickColor = getCssToken(`--on-surface-variant`);
+      const gridColor = getCssToken(`--outline-variant`);
+
+      suppressionChartInstance = new Chart(canvas.getContext(`2d`), {
+        type: `bar`,
+        data: {
+          labels: [`1754 Brasil`, `1759 Portugal`, `1764 França`, `1767 Espanha`, `1768 Parma`, `1773 Roma (Breve)`, `1814 Restauração`],
+          datasets: [{
+            label: `Pressão Institucional / Marcos da Crise`,
+            data: [1, 2, 3, 4, 5, 6, 1],
+            backgroundColor: [sky, sky, sky, sky, sky, coral, mint],
+            borderColor: brass,
+            borderWidth: 1,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  const notes = [
+                    `Expulsão inicial no Brasil (1754)`,
+                    `Expulsão em Portugal pombalino (1759)`,
+                    `Supressão na França (1764)`,
+                    `Expulsão na Espanha e colônias (1767)`,
+                    `Expulsão no Ducado de Parma (1768)`,
+                    `Supressão universal: 22.589 jesuítas (1773)`,
+                    `Restauração plena por Pio VII após 41 anos (1814)`
+                  ];
+                  return notes[ctx.dataIndex] || ``;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: tickColor, font: { family: `JetBrains Mono`, size: 11 } },
+              grid: { color: gridColor }
+            },
+            y: {
+              display: false,
+              beginAtZero: true,
+              max: 7
+            }
+          }
+        }
+      });
+    }
+
+    function filterTimeline(cat, btnEl) {
+      currentTimelineFilter = cat;
+      document.querySelectorAll(`#cronologia .map-controls-bar .chip-btn`).forEach(function (b) {
+        b.classList.remove(`active`);
+      });
+      if (btnEl) btnEl.classList.add(`active`);
+      renderTimeline();
+    }
+
+    function renderTimeline() {
+      const container = document.getElementById(`timeline-stream`);
+      if (!container) return;
+      const list = currentTimelineFilter === `all`
+        ? TIMELINE_EVENTS
+        : TIMELINE_EVENTS.filter(function (ev) { return ev.category === currentTimelineFilter; });
+
+      container.innerHTML = list.map(function (ev) {
+        return `
+          <article class="timeline-item">
+            <div class="timeline-item-head">
+              <span class="badge badge-brass">${ev.year}</span>
+              <span class="badge badge-sky">${ev.tag}</span>
+            </div>
+            <h3 class="subhead" style="font-size: 1.18rem;">${ev.title}</h3>
+            <p class="prose-secondary" style="font-size: 0.94rem;">${ev.detail}</p>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    // --- Seção 4: Matriz Comparativa ---
+    function selectAxis(axisKey, btnEl, shouldSave) {
+      const item = COMPARISON_AXES[axisKey] || COMPARISON_AXES.monita;
+      appState.activeAxisId = axisKey in COMPARISON_AXES ? axisKey : `monita`;
+
+      document.querySelectorAll(`.axis-selector .chip-btn`).forEach(function (b) {
+        b.classList.remove(`active`);
+      });
+      if (btnEl) {
+        btnEl.classList.add(`active`);
+      } else {
+        const match = document.querySelector(`.axis-selector button[onclick*="'${appState.activeAxisId}'"]`);
+        if (match) match.classList.add(`active`);
+      }
+
+      const pSrc = document.getElementById(`axis-polemic-source`);
+      const pTit = document.getElementById(`axis-polemic-title`);
+      const pTxt = document.getElementById(`axis-polemic-text`);
+      const hSrc = document.getElementById(`axis-hist-source`);
+      const hTit = document.getElementById(`axis-hist-title`);
+      const hTxt = document.getElementById(`axis-hist-text`);
+
+      if (pSrc) pSrc.textContent = item.polemicSource;
+      if (pTit) pTit.textContent = item.polemicTitle;
+      if (pTxt) pTxt.textContent = item.polemicText;
+      if (hSrc) hSrc.textContent = item.histSource;
+      if (hTit) hTit.textContent = item.histTitle;
+      if (hTxt) hTxt.textContent = item.histText;
+
+      if (shouldSave !== false) saveUserState();
+    }
+
+    // --- Seção 5: Bibliografia Completa Interativa ---
+    function updateBibSearch(val) {
+      appState.bibSearch = val;
+      renderBibliography();
+    }
+
+    function filterBibliography(cat, btnEl) {
+      appState.bibCategory = cat;
+      document.querySelectorAll(`.bib-filter-row .chip-btn`).forEach(function (b) {
+        b.classList.remove(`active`);
+      });
+      if (btnEl) btnEl.classList.add(`active`);
+      renderBibliography();
+    }
+
+    function toggleBookmark(bookId) {
+      const idx = appState.bookmarkedIds.indexOf(bookId);
+      if (idx === -1) {
+        appState.bookmarkedIds.push(bookId);
+      } else {
+        appState.bookmarkedIds.splice(idx, 1);
+      }
+      updateSavedCounter();
+      renderBibliography();
+      saveUserState();
+    }
+
+    function updateBookNote(bookId, value) {
+      if (value && value.trim().length > 0) {
+        appState.notesById[bookId] = value;
+      } else {
+        delete appState.notesById[bookId];
+      }
+      const msg = document.getElementById(`bib-status-msg`);
+      if (msg) msg.textContent = `Anotação salva na sessão atual.`;
+      saveUserState();
+    }
+
+    function copyCitation(bookId, btnEl) {
+      const item = BIBLIOGRAPHY.find(function (b) { return b.id === bookId; });
+      if (!item) return;
+      const text = `${item.author} ${item.title} ${item.pub} ${item.description}`;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(text).catch(function () {});
+      }
+      if (btnEl) {
+        const original = btnEl.innerHTML;
+        btnEl.textContent = `Copiado!`;
+        setTimeout(function () {
+          btnEl.innerHTML = original;
+          if (window.lucide) window.lucide.createIcons();
+        }, 1400);
+      }
+    }
+
+    function updateSavedCounter() {
+      const el = document.getElementById(`saved-count`);
+      if (el) el.textContent = String(appState.bookmarkedIds.length);
+    }
+
+    function clearBibFilters() {
+      appState.bibCategory = `all`;
+      appState.bibSearch = ``;
+      const searchInput = document.getElementById(`bib-search-input`);
+      if (searchInput) searchInput.value = ``;
+      document.querySelectorAll(`.bib-filter-row .chip-btn`).forEach(function (b, idx) {
+        b.classList.toggle(`active`, idx === 0);
+      });
+      renderBibliography();
+    }
+
+    function renderBibliography() {
+      const grid = document.getElementById(`bib-grid`);
+      if (!grid) return;
+
+      const query = (appState.bibSearch || ``).trim().toLowerCase();
+      const filtered = BIBLIOGRAPHY.filter(function (item) {
+        const matchCat = appState.bibCategory === `all`
+          ? true
+          : appState.bibCategory === `saved`
+            ? appState.bookmarkedIds.includes(item.id)
+            : item.category === appState.bibCategory;
+
+        if (!matchCat) return false;
+        if (!query) return true;
+        const haystack = `${item.author} ${item.title} ${item.pub} ${item.description} ${item.categoryLabel}`.toLowerCase();
+        return haystack.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <span class="coord-label">Nenhuma obra corresponde ao filtro atual</span>
+            <p class="prose-secondary">Ajuste o termo de busca ou reexiba todas as nove referências do dossiê.</p>
+            <button type="button" class="btn-secondary" onclick="clearBibFilters()">Mostrar todas as 9 obras</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(function (item) {
+        const isSaved = appState.bookmarkedIds.includes(item.id);
+        const noteVal = appState.notesById[item.id] || ``;
+        const badgeClass = item.category === `geopolitics`
+          ? `badge-brass`
+          : item.category === `polemic`
+            ? `badge-coral`
+            : `badge-mint`;
+
+        return `
+          <div class="card-wrapper">
+            <article class="bib-card${isSaved ? ` bookmarked` : ``}">
+              <div class="bib-card-top">
+                <div class="bib-card-meta">
+                  <span class="badge ${badgeClass}">${item.categoryLabel}</span>
+                  <span class="coord-label">${item.year}</span>
+                </div>
+                <span class="bib-author">${item.author}</span>
+                <h3 class="bib-title">${item.title}</h3>
+                <span class="bib-pub">${item.pub}</span>
+                <p class="bib-desc">${item.description}</p>
+              </div>
+
+              <div class="bib-note-box">
+                <div class="control-field">
+                  <label for="note-${item.id}">Nota de pesquisa pessoal</label>
+                  <input type="text" id="note-${item.id}" value="${noteVal.replace(/"/g, `&quot;`)}" placeholder="Registrar observação ou página de referência…" oninput="updateBookNote('${item.id}', this.value)">
+                </div>
+
+                <div class="bib-card-footer">
+                  <button type="button" class="chip-btn${isSaved ? ` active` : ``}" onclick="toggleBookmark('${item.id}')">
+                    <i data-lucide="${isSaved ? `bookmark-check` : `bookmark`}" aria-hidden="true"></i>
+                    ${isSaved ? `Salvo no caderno` : `Marcar leitura`}
+                  </button>
+                  <button type="button" class="btn-secondary" onclick="copyCitation('${item.id}', this)">
+                    <i data-lucide="copy" aria-hidden="true"></i> Copiar citação
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        `;
+      }).join(``);
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function exportResearchNotes() {
+      const lines = [
+        `DOSSIÊ: OS JESUÍTAS E A GEOPOLÍTICA MUNDIAL`,
+        `Bibliografia Completa e Anotações de Estudo`,
+        `==================================================`,
+        ``
+      ];
+      BIBLIOGRAPHY.forEach(function (item) {
+        const savedTag = appState.bookmarkedIds.includes(item.id) ? `[MARCADO PARA LEITURA] ` : ``;
+        const note = appState.notesById[item.id] ? `\n  Nota pessoal: ${appState.notesById[item.id]}` : ``;
+        lines.push(`${savedTag}${item.author} ${item.title} ${item.pub}\n  Categoria: ${item.categoryLabel}\n  Síntese: ${item.description}${note}\n`);
+      });
+      const content = lines.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `dossie-jesuitas-bibliografia.txt`
+        });
+      }
+      const msg = document.getElementById(`bib-status-msg`);
+      if (msg) msg.textContent = `Dossiê exportado em formato texto (.txt).`;
+    }
+
+    function resetResearchNotes(btnEl) {
+      if (btnEl && btnEl.dataset.armed !== `true`) {
+        btnEl.dataset.armed = `true`;
+        btnEl.textContent = `Clique novamente para confirmar`;
+        setTimeout(function () {
+          if (btnEl.dataset.armed === `true`) {
+            btnEl.dataset.armed = `false`;
+            btnEl.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> Limpar Marcações`;
+            if (window.lucide) window.lucide.createIcons();
+          }
+        }, 3500);
+        return;
+      }
+      if (btnEl) {
+        btnEl.dataset.armed = `false`;
+        btnEl.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> Limpar Marcações`;
+      }
+      appState.bookmarkedIds = [];
+      appState.notesById = {};
+      updateSavedCounter();
+      renderBibliography();
+      saveUserState();
+      const msg = document.getElementById(`bib-status-msg`);
+      if (msg) msg.textContent = `Marcações e notas redefinidas.`;
+    }
+
+    function initScrollReveal() {
+      const sections = document.querySelectorAll(`.reveal-section`);
+      if (!(`IntersectionObserver` in window)) {
+        sections.forEach(function (s) { s.classList.add(`is-visible`); });
+        return;
+      }
+      const obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(`is-visible`);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      sections.forEach(function (s) { obs.observe(s); });
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.glassOpacity === `number`) appState.glassOpacity = saved.glassOpacity;
+            if (typeof saved.activeNodeId === `string`) appState.activeNodeId = saved.activeNodeId;
+            if (typeof saved.activeCaseId === `string`) appState.activeCaseId = saved.activeCaseId;
+            if (typeof saved.activeAxisId === `string`) appState.activeAxisId = saved.activeAxisId;
+            if (Array.isArray(saved.bookmarkedIds)) appState.bookmarkedIds = saved.bookmarkedIds;
+            if (saved.notesById && typeof saved.notesById === `object`) appState.notesById = saved.notesById;
+          }
+        } catch (err) {
+          // Segue com estado inicial padrão
+        }
+      }
+
+      applyGlassOpacity(appState.glassOpacity);
+      selectCase(appState.activeCaseId, null, false);
+      selectAxis(appState.activeAxisId, null, false);
+      renderTimeline();
+      initSuppressionChart();
+      updateSavedCounter();
+      renderBibliography();
+      initGeoMap();
+      initScrollReveal();
+
+      if (window.lucide) window.lucide.createIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
